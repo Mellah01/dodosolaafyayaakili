@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title> <marquee>Dodoso la Afya</marquee></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white rounded-xl shadow-2xl p-8 max-w-2xl w-full">
+        <h1 class="text-3xl font-bold text-gray-800 mb-1">Dodoso la Afya</h1>
+      
+ <i>Fomu hii ni kwa ajili ya kutambua kiwango cha sonona. Jaza kwa kadri inavyofaa kwa usahihi ili kupata tathmini halisi ya halisi.</i>
+
+
+
+
+        <p class="text-lg text-gray-700 mb-4">
+            <b>Katika wiki mbili zilizopita, ni mara ngapi umesumbuliwa na shida zifuatazo?</b>
+        </p>
+        
+        <div class="grid grid-cols-4 gap-4 text-center text-sm font-semibold text-gray-600 mb-6">
+            <div>Hamna kabisa = 0 </div>
+            <div>Siku kadhaa = 1 </div>
+            <div>Zaidi ya siku kadhaa = 2 </div>
+            <div>Karibia kila siku = 3 </div>
+        </div>
+
+        <form id="phq-form">
+            <div id="questions-container"></div>
+        </form>
+
+        <div id="result-container" class="mt-8 hidden">
+            <div class="bg-indigo-100 border-l-4 border-indigo-500 text-indigo-700 p-4 rounded-lg shadow-md" role="alert">
+                <p class="font-bold text-xl mb-2">Matokeo Yako:</p>
+                <div class="flex items-center justify-between">
+                    <p class="text-lg">Jumla ya Alama:</p>
+                    <p id="score" class="font-bold text-2xl"></p>
+                </div>
+                <div class="mt-4">
+                    <p class="text-lg">Tafsiri ya kiwango cha sonona:</p>
+                    <p id="interpretation" class="font-semibold text-lg"></p>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <p class="text-base text-gray-600">Ni kwa jinsi gani matatizo haya yamekufanya ushindwe kufanya kazi zako, kushughulika na vitu vya nyumbani, au kuwa na mahusiano mazuri na watu wengine?</p>
+                <div class="mt-2 flex flex-wrap gap-4">
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="difficulty" value="Sio ngumu kabisa" class="form-radio text-indigo-600">
+                        <span class="ml-2 text-gray-700">Sio ngumu kabisa</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="difficulty" value="Ngumu kiasi" class="form-radio text-indigo-600">
+                        <span class="ml-2 text-gray-700">Ngumu kiasi</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="difficulty" value="Ngumu sana" class="form-radio text-indigo-600">
+                        <span class="ml-2 text-gray-700">Ngumu sana</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="difficulty" value="Ngumu mno" class="form-radio text-indigo-600">
+                        <span class="ml-2 text-gray-700">Ngumu mno</span>
+                    </label>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mt-4"><b>Kutokana na maelezo ya dodoso hili na tahmini, kama umegundua unapitia changamoto yeyote, wasiliana na mtaalam wa afya ya akili, katika idara ya afya na magonjwa ya akili</b>.</p>
+        </div>
+
+        <div class="flex justify-center mt-8">
+            <button id="clear-button" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-full hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 transition duration-300 shadow-md">
+                Futa Majibu Yote
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const questions = [
+                'Kufanya vitu kidogo au kutokuwa na hamu ya kufanya vitu?',
+                'Kujisikia mnyonge, kuwa na sonona au kukata tamaa?',
+                'Shida kupata usingizi, kulala au kulala sana?',
+                'Kuchoka au kuwa na nguvu kidogo?',
+                'Kukosa hamu ya kula au kula sana?',
+                'Kujisikia vibaya kuhusu wewe mwenyewe, au umeshindwa au umejiangusha mwenyewe pamoja na familia yako?',
+                'Unapata shida kuwa makini kwenye vitu kama kusoma magazeti au kuangalia luninga?',
+                'Kutembea au kuzungumza taratibu sana kiasi watu wengine wamegundua? Au kinyume chake – yaani kutokuwa na utulivu au kuzunguka sana kuliko kawaida?',
+                'Mawazo ya kuwa bora ufe au kujiumiza kwa namna yeyote ile?'
+            ];
+
+            const questionsContainer = document.getElementById('questions-container');
+            const resultContainer = document.getElementById('result-container');
+            const scoreElement = document.getElementById('score');
+            const interpretationElement = document.getElementById('interpretation');
+            const clearButton = document.getElementById('clear-button');
+
+            // Function to create a single question element with horizontal radio buttons
+            const createQuestion = (index, questionText) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'flex items-start mb-6';
+                questionDiv.innerHTML = `
+                    <p class="w-10 flex-shrink-0 text-xl font-bold text-gray-600">${index + 1}.</p>
+                    <div class="flex-grow">
+                        <p class="text-md font-medium text-gray-800">${questionText}</p>
+                        <div class="flex flex-row space-x-2 mt-2">
+                            <label class="inline-flex items-center cursor-pointer p-2 rounded-full hover:bg-indigo-50 transition duration-300">
+                                <input type="radio" name="q${index}" value="0" class="form-radio text-indigo-600">
+                                <span class="ml-2 text-gray-700">0</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer p-2 rounded-full hover:bg-indigo-50 transition duration-300">
+                                <input type="radio" name="q${index}" value="1" class="form-radio text-indigo-600">
+                                <span class="ml-2 text-gray-700">1</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer p-2 rounded-full hover:bg-indigo-50 transition duration-300">
+                                <input type="radio" name="q${index}" value="2" class="form-radio text-indigo-600">
+                                <span class="ml-2 text-gray-700">2</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer p-2 rounded-full hover:bg-indigo-50 transition duration-300">
+                                <input type="radio" name="q${index}" value="3" class="form-radio text-indigo-600">
+                                <span class="ml-2 text-gray-700">3</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+                return questionDiv;
+            };
+
+            questions.forEach((q, index) => {
+                questionsContainer.appendChild(createQuestion(index, q));
+            });
+
+            const calculateScore = () => {
+                let totalScore = 0;
+                let allQuestionsAnswered = true;
+                for (let i = 0; i < questions.length; i++) {
+                    const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                    if (selectedOption) {
+                        totalScore += parseInt(selectedOption.value, 10);
+                    } else {
+                        allQuestionsAnswered = false;
+                        break;
+                    }
+                }
+
+                if (allQuestionsAnswered) {
+                    scoreElement.textContent = totalScore;
+                    let interpretationText = '';
+                    if (totalScore >= 0 && totalScore <= 4) {
+                        interpretationText = 'Hakuna/Sonona ya kawaida';
+                    } else if (totalScore >= 5 && totalScore <= 9) {
+                        interpretationText = 'Sonona ya kiwango cha chini';
+                    } else if (totalScore >= 10 && totalScore <= 14) {
+                        interpretationText = 'Sonona ya kiwango cha wastani';
+                    } else if (totalScore >= 15 && totalScore <= 19) {
+                        interpretationText = 'Sonona kali';
+                    } else if (totalScore >= 20 && totalScore <= 27) {
+                        interpretationText = 'Sonona kali sana';
+                    }
+                    interpretationElement.textContent = interpretationText;
+                    resultContainer.classList.remove('hidden');
+                } else {
+                    resultContainer.classList.add('hidden');
+                }
+            };
+
+            document.getElementById('phq-form').addEventListener('change', calculateScore);
+            
+            clearButton.addEventListener('click', () => {
+                document.getElementById('phq-form').reset();
+                resultContainer.classList.add('hidden');
+                const difficultyRadios = document.querySelectorAll('input[name="difficulty"]');
+                difficultyRadios.forEach(radio => radio.checked = false);
+            });
+        });
+    </script>
+</body>
+</html>
